@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """Packs de recursos para el alumnado (objetos, fondos y sonidos) de las Efemérides.
 
-Cada efeméride tiene dos packs con los mismos objetos (mismos nombres, así sirve la misma
-guía de programación) pero distinto aspecto y sonidos, para que en clase haya versiones variadas:
+Cada efeméride tiene dos packs con los mismos objetos y sonidos del taller (mismos nombres, así sirve
+la misma guía de programación) más sonidos extra, con distinto aspecto, para que en clase haya versiones variadas:
   · Pack A: los colores originales del taller.
   · Pack B: otra paleta de colores, otro ambiente en el fondo y otros sonidos.
 
@@ -25,6 +25,12 @@ SONIDOS = {
     'zas':         [(1400, 300, .15, 'sq')],
     'nieve':       [(0, 0, .5, 'noise')],
     'brillo':      [(2000, 3200, .25, 'sin')],
+    'risa':        [(700, 500, .1, 'sq'), (650, 450, .1, 'sq'), (600, 400, .1, 'sq'), (550, 350, .2, 'sq')],
+    'uuuh':        [(330, 220, 1.0, 'sin')],
+    'aleteo':      [(0, 0, .06, 'noise'), (0, 0, .06, 'noise'), (0, 0, .06, 'noise')],
+    'pagina':      [(0, 0, .18, 'noise')],
+    'ola':         [(0, 0, 1.2, 'noise')],
+    'tambor':      [(120, 60, .25, 'sin'), (0, 0, .08, 'noise')],
 }
 for k, v in SONIDOS.items():
     assets.SOUNDS.setdefault(k, v)
@@ -40,6 +46,55 @@ PACKS = {
                hue={'Regalo': 160, 'Saco': 140, 'Arbol': 25, 'Copo': 0},
                fondo='noche',
                sonidos={'Regalo': ['cascabeles', 'brillo'], 'Saco': ['zas'], 'Arbol': ['fanfarria'], 'Copo': ['nieve']})),
+    'efemeride-halloween': dict(
+        nombre='Halloween',
+        A=dict(titulo='Casa encantada',
+               sonidos={'Calabaza': ['risa'], 'Fantasma': ['uuuh'], 'Murcielago': ['aleteo']}),
+        B=dict(titulo='Casa de luna turquesa',
+               hue={'Calabaza': 250, 'Murcielago': 120, 'Fantasma': 0}, fondo=('gira', 140),
+               sonidos={'Calabaza': ['fanfarria'], 'Fantasma': ['zas'], 'Murcielago': ['brillo']})),
+    'efemeride-paz': dict(
+        nombre='Día de la Paz',
+        A=dict(titulo='Cielo de día',
+               sonidos={'Paloma': ['aleteo'], 'Corazon': ['brillo'], 'Robit': ['ding']}),
+        B=dict(titulo='Atardecer',
+               hue={'Robit': 180, 'Corazon': 300}, fondo='atardecer',
+               sonidos={'Paloma': ['aleteo'], 'Corazon': ['campanilla'], 'Robit': ['fanfarria']})),
+    'efemeride-carnaval': dict(
+        nombre='Carnaval',
+        A=dict(titulo='Teatro rojo',
+               sonidos={'Robit': ['fanfarria', 'tambor'], 'Gorro': ['risa']}),
+        B=dict(titulo='Teatro de colores',
+               hue={'Robit': 180, 'Gorro': 150, 'Gafas': 90, 'Antifaz': 200}, fondo=('gira', 120),
+               sonidos={'Robit': ['cascabeles', 'tambor'], 'Gorro': ['zas']})),
+    'efemeride-andalucia': dict(
+        nombre='Día de Andalucía',
+        A=dict(titulo='Robit clásico',
+               sonidos={'Robit': ['campanilla']}),
+        B=dict(titulo='Robit turquesa',
+               hue={'Robit': 180},
+               sonidos={'Robit': ['fanfarria', 'brillo']})),
+    'efemeride-libro': dict(
+        nombre='Día del Libro',
+        A=dict(titulo='Aventura de día',
+               sonidos={'Libro': ['pagina'], 'Robit': ['campanilla']}),
+        B=dict(titulo='Aventura al atardecer',
+               hue={'Libro': 120, 'Robit': 180}, fondo='atardecer',
+               sonidos={'Libro': ['pagina', 'brillo'], 'Robit': ['fanfarria']})),
+    'efemeride-medio-ambiente': dict(
+        nombre='Día del Medio Ambiente',
+        A=dict(titulo='Mañana en el parque',
+               sonidos={'Robit': ['fanfarria']}),
+        B=dict(titulo='Tarde en el parque',
+               hue={'Robit': 180}, fondo='atardecer',   # contenedores y residuos no cambian: su color tiene significado
+               sonidos={'Robit': ['cascabeles', 'brillo']})),
+    'efemeride-verano': dict(
+        nombre='Fin de curso',
+        A=dict(titulo='Playa a mediodía',
+               sonidos={'Tabla': ['ola'], 'Concha': ['brillo'], 'Robit': ['fanfarria']}),
+        B=dict(titulo='Playa al atardecer',
+               hue={'Tabla': 120, 'Robit': 180, 'Medusa': 60, 'Concha': 200}, fondo='atardecer',
+               sonidos={'Tabla': ['ola'], 'Concha': ['campanilla'], 'Robit': ['zas']})),
 }
 
 # ------------------------------------------------------------------ transformaciones de color
@@ -77,8 +132,8 @@ def atardecer(svg):
     """Versión de atardecer: tonos más cálidos."""
     def f(m):
         h, l, s = _hls(m.group(1))
-        r, g, b = colorsys.hls_to_rgb(h, l * .9, s)
-        r, g, b = r * .75 + .98 * .25, g * .75 + .55 * .25, b * .75 + .35 * .25
+        r, g, b = colorsys.hls_to_rgb(h, l * .85, s)
+        r, g, b = r * .62 + .99 * .38, g * .62 + .52 * .38, b * .62 + .30 * .38
         return _hex(r, g, b)
     return _HEX.sub(f, svg)
 
@@ -110,8 +165,12 @@ def proyecto_pack(base, letra, spec):
                               sounds=snd, rotation=s.rotation))
     fondos = list(base.backdrops)
     if letra != 'A' and p.get('fondo'):
-        fn = FONDOS[p['fondo']]
-        fondos = [_variante(b, b + '_' + p['fondo'], fn, assets.BACKDROPS) for b in fondos]
+        f = p['fondo']
+        if isinstance(f, tuple):                       # ('gira', grados)
+            fn, etiqueta = (lambda x, g=f[1]: gira(x, g)), 'color'
+        else:
+            fn, etiqueta = FONDOS[f], f
+        fondos = [_variante(b, b + '_' + etiqueta, fn, assets.BACKDROPS) for b in fondos]
     return Project(fondos, sprites, stage_sounds=list(base.stage_sounds))
 
 
@@ -174,3 +233,14 @@ def construir(base_dir, projects, A, write_sprite3):
                     z.writestr(raiz + 'sonidos/%s.wav' % snd, A.wav(snd)[0])
             hechos.append(sb3)
     return hechos
+
+def tabla_todas():
+    """Tabla con los packs de todas las efemérides (para Para saber más)."""
+    filas = ''
+    for slug, spec in PACKS.items():
+        n = carpeta(slug)
+        enl = ' '.join('<a class="btn-dl%s" href="{{RES}}efemerides/%s/%s-pack-%s.%s" download>⬇ %s</a>' % (
+                   '' if ext == 'zip' else ' btn-dl2', n, n, L.lower(), ext, ('Pack %s' % L) if ext == 'zip' else ('Plantilla %s' % L))
+                   for L in 'AB' for ext in ('zip', 'sb3'))
+        filas += '<tr><td><b>%s</b><br><small>A: %s · B: %s</small></td><td>%s</td></tr>' % (spec['nombre'], spec['A']['titulo'], spec['B']['titulo'], enl)
+    return '<table class="tabla"><thead><tr><th>Efeméride</th><th>Descargas</th></tr></thead><tbody>' + filas + '</tbody></table>'

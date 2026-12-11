@@ -60,6 +60,18 @@ page(SEC, 'recursos-comenzamos', 'Recursos de Comenzamos', P(
                                        'Comparte el .zip en el aula virtual para que cada cual monte sus propios proyectos.',
                                        'Invita a modificar los dibujos en el editor de disfraces: así el proyecto pasa a ser suyo.'])))
 
+# ----------------------------------------------------------------- packs de las efemérides
+import packs as _packs
+page(SEC, 'recursos-efemerides', 'Recursos de las Efemérides', P(
+    'Para cada efeméride hay <b>dos packs</b> con los objetos, fondos y sonidos del taller, sin programación. Los objetos se llaman igual en los dos, '
+    'así que la guía del taller sirve para ambos; cambian los colores, el ambiente del fondo y algunos sonidos extra. Repártelos por parejas o por mesas '
+    'y en clase habrá versiones distintas del mismo proyecto.') +
+    ul(['<b>Plantilla (.sb3)</b>: proyecto vacío con todo cargado. Se abre con <b>Archivo › Cargar desde tu ordenador</b> y se puede subir tal cual a Classroom.',
+        '<b>Pack (.zip)</b>: la plantilla y, además, cada objeto (.sprite3), los fondos y los sonidos sueltos, con un LEEME de instrucciones.']) +
+    _packs.tabla_todas() +
+    box('ojo', 'Colores con significado', P('En el Día del Medio Ambiente los contenedores y los residuos tienen el mismo color en los dos packs, '
+                                             'porque el color indica dónde se recicla cada cosa.')))
+
 # ----------------------------------------------------------------- llavero
 page(SEC, 'llavero-robit', 'Robit en 3D: llavero imprimible', P(
     'Robit también existe fuera de la pantalla. Este llavero reproduce su pixel art en relieve y es un buen premio para quien termine los retos, '
