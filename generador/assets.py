@@ -224,7 +224,7 @@ class Assets:
         return buf.getvalue(), len(fr)
 
 # ------------------------------------------------------------------ estilo 8 bits
-import sprites8 as _s8, backdrops8 as _b8
+import sprites8 as _s8, backdrops8 as _b8, medio8 as _m8
 for _n, _g in _s8.SPRITES.items():
     COSTUMES[_n] = _px.svg(_g, px=_s8.PX.get(_n, 4))
 for _n, _g in _b8.BACKS.items():
@@ -232,4 +232,6 @@ for _n, _g in _b8.BACKS.items():
     if _n == 'laberinto':
         _walls = ''.join('<rect x="%d" y="%d" width="%d" height="%d" fill="#2e3a87"/>' % w for w in _b8.MAZE_WALLS)
         _svg = dict(_svg, data=_svg['data'].replace('</svg>', _walls + '</svg>'))
+    if _n in _m8.ROTULOS:
+        _svg = dict(_svg, data=_svg['data'].replace('</svg>', _m8.rotulos_svg(_n) + '</svg>'))
     BACKDROPS[_n] = _svg

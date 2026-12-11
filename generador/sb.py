@@ -91,6 +91,7 @@ spec('sensing_askandwait', 'sensing', 'stack', 'preguntar {QUESTION} y esperar',
 spec('sensing_answer', 'sensing', 'rep', 'respuesta')
 spec('sensing_keypressed', 'sensing', 'bool', '¿tecla {KEY_OPTION} presionada?', M('KEY_OPTION', 'sensing_keyoptions', 'KEY_OPTION', 'space'))
 spec('sensing_mousedown', 'sensing', 'bool', '¿ratón presionado?')
+spec('sensing_setdragmode', 'sensing', 'stack', 'fijar modo de arrastre a {DRAG_MODE}', F('DRAG_MODE', 'f', 'draggable'))
 spec('sensing_mousex', 'sensing', 'rep', 'posición x del ratón')
 spec('sensing_mousey', 'sensing', 'rep', 'posición y del ratón')
 spec('sensing_timer', 'sensing', 'rep', 'cronómetro')
@@ -187,7 +188,7 @@ SHOW = {'_random_': 'posición aleatoria', '_mouse_': 'puntero del ratón', '_ed
         'brightness': 'brillo', 'transparency': 'transparencia', 'number': 'número', 'name': 'nombre',
         'TIMER': 'cronómetro', 'LOUDNESS': 'volumen del sonido', 'ALTO': 'contralto', 'TENOR': 'tenor', 'SQUEAK': 'chillido',
         'GIANT': 'gigante', 'KITTEN': 'gatito', 'es': 'Español', 'en': 'Inglés', 'fr': 'Francés', 'de': 'Alemán',
-        'it': 'Italiano', 'abs': 'valor absoluto', 'sqrt': 'raíz cuadrada', 'sin': 'sen', 'cos': 'cos'}
+        'it': 'Italiano', 'abs': 'valor absoluto', 'sqrt': 'raíz cuadrada', 'sin': 'sen', 'cos': 'cos', 'draggable': 'arrastrable', 'not draggable': 'no arrastrable'}
 DRUMS = {'1': '(1) Caja', '2': '(2) Bombo', '3': '(3) Baqueta', '4': '(4) Platillo crash', '5': '(5) Charles abierto',
          '6': '(6) Charles cerrado', '7': '(7) Pandereta', '8': '(8) Palmada', '9': '(9) Claves', '10': '(10) Bloque de madera',
          '11': '(11) Cencerro', '12': '(12) Triángulo', '13': '(13) Bongo', '14': '(14) Conga', '15': '(15) Cabasa',
@@ -245,8 +246,11 @@ def ser_value(ctx, val, typ, default, parent):
     if isinstance(typ, tuple):  # menú
         _, menu, field = typ
         sid = ctx.nid()
+        rep = isinstance(val, Blk)        # un reportero tapa el menú (p. ej. «cambiar disfraz a (número aleatorio)»)
         ctx.blocks[sid] = dict(opcode=menu, next=None, parent=parent, inputs={},
-                               fields={field: [str(val), None]}, shadow=True, topLevel=False)
+                               fields={field: [str(default if rep else val), None]}, shadow=True, topLevel=False)
+        if rep:
+            return [3, ser_block(ctx, val, parent), sid]
         return [1, sid]
     if typ == 'b':
         return [2, ser_block(ctx, val, parent)] if val is not None else None
@@ -405,6 +409,8 @@ def disp(v):
     return s
 
 def r_val(val, typ):
+    if isinstance(typ, tuple) and isinstance(val, Blk):
+        return r_block(val)
     if isinstance(typ, tuple):
         menu = typ[1]
         txt = DRUMS.get(str(val)) if 'DRUM' in menu else INSTR.get(str(val)) if 'INSTRUMENT' in menu else TILT.get(str(val)) if 'tiltDirection' in menu else None

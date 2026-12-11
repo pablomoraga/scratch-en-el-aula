@@ -3,7 +3,7 @@ import os, glob, re, shutil, json, html, zipfile, sys
 sys.path.insert(0, os.path.dirname(__file__))
 import common
 from common import PAGES, PROJECTS, e, P, ul, box
-import c_empezar, c_conoce, c_comenzamos, c_errores, c_experto, c_talleres, c_efemerides, c_saber
+import c_empezar, c_conoce, c_comenzamos, c_errores, c_experto, c_talleres, c_efemerides, c_medio, c_saber
 import tarjetas, pixel, robit
 from sb import write_sprite3
 from c_experto import GROUPS
@@ -22,8 +22,9 @@ SECTIONS = [
     ('comenzamos', '03', 'Comenzamos', '20 retos sencillos para hacer en clase o en casa.'),
     ('errores', '04', 'Encuentra el error', '10 proyectos con un fallo escondido para aprender a depurar como detectives.'),
     ('experto', '05', 'Modo experto', '40 retos en 8 bloques: juegos, historias, arte, música, Makey Makey, micro:bit, realidad aumentada y ciencia.'),
-    ('talleres', '06', 'Talleres', '3 talleres de club y 8 de efemérides (Halloween, Navidad, Día de la Paz, Carnaval, Día de Andalucía, Día del Libro, Medio Ambiente y fin de curso), de una hora cada uno.'),
-    ('saber', '07', 'Para saber más', 'Plantillas, objetos, fondos y sonidos para el alumnado, glosario, rúbrica de evaluación y enlaces.'),
+    ('talleres', '06', 'Talleres', '3 talleres de club y 9 de efemérides (Halloween, Día de la Constitución, Navidad, Día de la Paz, Carnaval, Día de Andalucía, Día del Libro, Medio Ambiente y fin de curso), de una hora cada uno.'),
+    ('medio', '07', 'Proyectos de Medio', '12 proyectos de Conocimiento del Medio para 3.º, 4.º y 5.º: primero se repasa el tema y después se programa.'),
+    ('saber', '08', 'Para saber más', 'Plantillas, objetos, fondos y sonidos para el alumnado, glosario, rúbrica de evaluación y enlaces.'),
 ]
 SEC_TITLE = {s[0]: s[2] for s in SECTIONS}
 SEC_INTRO = {
@@ -36,6 +37,10 @@ SEC_INTRO = {
                  'Se pueden hacer después de Comenzamos o intercalados con sus retos.'),
     'experto': P('Cuarenta retos organizados en ocho bloques temáticos. Algunos necesitan materiales (Makey Makey, micro:bit o cámara web): '
                  'lo encontrarás indicado en cada bloque.'),
+    'medio': P('Proyectos para trabajar a la vez la programación y los contenidos de <b>Conocimiento del Medio</b> de 3.º, 4.º y 5.º de Primaria: '
+               'el ciclo del agua, los seres vivos, el cuerpo humano, la materia y la energía, el territorio, la Historia y el universo.',
+               'Cada proyecto empieza con un <b>repaso</b> del tema (explicación breve, palabras clave y preguntas para comprobar) y sigue con el proyecto de Scratch, '
+               'con sus pasos, pistas y una solución descargable. No están separados por cursos: el curso orientativo aparece en cada repaso.'),
     'saber': P('Recursos para trabajar en clase y para seguir aprendiendo: los materiales de los retos de Comenzamos listos para repartir, '
                'un glosario, una rúbrica de evaluación y enlaces recomendados.'),
     'talleres': P('Talleres cerrados de una hora, con guion por tiempos, fases y proyecto terminado. Los tres primeros están pensados para un club de robótica, '
@@ -186,7 +191,7 @@ def section_body(sid, items, for_exe=False):
     for p in pages:
         if p['kind'] == 'grupo':
             g = [x for x in items if x.get('kind') == 'group' and x['slug'] == p['slug']][0]
-            tag = '%d %s' % (len(g['pages']), {'experto': 'retos', 'talleres': 'talleres'}.get(sid, 'páginas'))
+            tag = '%d %s' % (len(g['pages']), {'experto': 'retos', 'talleres': 'talleres', 'medio': 'proyectos'}.get(sid, 'páginas'))
         elif p.get('kind') == 'reto':
             m = p['meta']; tag = 'Reto %s · %s · %s' % (m['num'], common.NIVEL[m['nivel']], m['tiempo'])
         elif p.get('kind') == 'taller':

@@ -57,12 +57,18 @@ def pitch(n): return B('sound_changeeffectby', 'PITCH', n)
 def clearsnd(): return B('sound_cleareffects')
 
 def wait(n=1): return B('control_wait', n)
-def rep(n, *body): return B('control_repeat', n, list(body))
-def forever(*body): return B('control_forever', list(body))
-def if_(c, *body): return B('control_if', c, list(body))
+def _flat(body):
+    out = []
+    for b in body:
+        if isinstance(b, (list, tuple)): out.extend(b)
+        else: out.append(b)
+    return out
+def rep(n, *body): return B('control_repeat', n, _flat(body))
+def forever(*body): return B('control_forever', _flat(body))
+def if_(c, *body): return B('control_if', c, _flat(body))
 def ifelse(c, a, b): return B('control_if_else', c, list(a), list(b))
 def until(c): return B('control_wait_until', c)
-def rep_until(c, *body): return B('control_repeat_until', c, list(body))
+def rep_until(c, *body): return B('control_repeat_until', c, _flat(body))
 def stop(o='all'): return B('control_stop', o)
 def clone(o='_myself_'): return B('control_create_clone_of', o)
 def as_clone(): return B('control_start_as_clone')
@@ -162,3 +168,5 @@ YES = '0000000001000101010000100'
 NO = '1000101010001000101010001'
 def lcontains(l, item): return B('data_listcontainsitem', item, l)
 def litemnum(item, l): return B('data_itemnumoflist', item, l)
+
+def dragmode(m='draggable'): return B('sensing_setdragmode', m)

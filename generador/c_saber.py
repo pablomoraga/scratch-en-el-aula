@@ -122,6 +122,11 @@ _pagina_recursos('talleres', 'Recursos de los Talleres',
     'Plantillas, objetos, fondos y sonidos de los tres talleres del club, para que cada pareja programe el proyecto desde cero. '
     'Los de las efemérides están en <b>Recursos de las Efemérides</b>, con dos versiones por fecha.', _tal, 'taller')
 
+_med = [(p, PROJECTS[p['slug']]) for p in PAGES if p['section'] == 'medio' and p['kind'] == 'reto']
+_pagina_recursos('medio', 'Recursos de los Proyectos de Medio',
+    'Plantillas, objetos, fondos y sonidos de los 12 <b>Proyectos de Medio</b>, sin la programación hecha: el ciclo del agua, los animales y sus hábitats, '
+    'el aparato digestivo, el Sistema Solar…', _med, 'proyecto')
+
 # ----------------------------------------------------------------- packs de las efemérides
 import packs as _packs
 page(SEC, 'recursos-efemerides', 'Recursos de las Efemérides', P(

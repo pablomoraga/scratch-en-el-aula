@@ -51,14 +51,14 @@ def P(*ps): return ''.join('<p>%s</p>' % p for p in ps)
 NIVEL = {1: '★☆☆', 2: '★★☆', 3: '★★★'}
 
 def reto(section, num, slug, title, nivel, tiempo, conceptos, objetivo, pasos, pistas, project, ampliar,
-         group=None, materiales=None, nota=None, explica=None):
+         group=None, materiales=None, nota=None, explica=None, previo=None):
     name = slug
     PROJECTS[name] = project
     cats = used_categories(project)
     head = ('<div class="ficha"><span class="chip">Reto %s</span><span class="chip">Dificultad %s</span>'
             '<span class="chip">⏱ %s</span>%s</div>' % (num, NIVEL[nivel], e(tiempo),
                                                         ''.join('<span class="chip chip-c">%s</span>' % e(c) for c in conceptos)))
-    body = head + '<p class="objetivo"><b>Objetivo:</b> %s</p>' % objetivo + jugar(name)
+    body = head + (previo or '') + ('<h3>Programamos</h3>' if previo else '') + '<p class="objetivo"><b>Objetivo:</b> %s</p>' % objetivo + jugar(name)
     if materiales:
         body += box('ojo', 'Necesitas', ul(materiales))
     body += '<h3>Paso a paso</h3>' + ol(pasos)
