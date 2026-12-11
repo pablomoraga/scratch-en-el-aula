@@ -350,6 +350,28 @@ def build_resources():
         open('%s/fondos/%s.%s' % (base, f, ext), 'wb').write(data)
     for snd in R['sonidos']:
         open('%s/sonidos/%s.wav' % (base, snd), 'wb').write(ASSETS.wav(snd)[0])
+    # recursos de Modo experto, Encuentra el error y Talleres
+    for clave, RX in common.RESOURCES_EXTRA:
+        bx = '%s/%s' % (base, clave)
+        for d in ('plantillas', 'objetos', 'fondos', 'sonidos'):
+            os.makedirs(bx + '/' + d, exist_ok=True)
+        for name, proj in RX['plantillas'].items():
+            proj.to_sb3('%s/plantillas/%s.sb3' % (bx, name), ASSETS)
+        for name, (cos, snd) in RX['sprites'].items():
+            write_sprite3('%s/objetos/%s.sprite3' % (bx, name.lower()), name, cos, snd, ASSETS)
+            for c in cos:
+                data, ext, _, _ = ASSETS.image(c)
+                open('%s/objetos/%s.%s' % (bx, c, ext), 'wb').write(data)
+        for f in RX['fondos']:
+            data, ext, _, _ = ASSETS.image(f)
+            open('%s/fondos/%s.%s' % (bx, f, ext), 'wb').write(data)
+        for snd in RX['sonidos']:
+            open('%s/sonidos/%s.wav' % (bx, snd), 'wb').write(ASSETS.wav(snd)[0])
+        with zipfile.ZipFile('%s/recursos-%s.zip' % (base, clave), 'w', zipfile.ZIP_DEFLATED) as z:
+            for root, _, files in os.walk(bx):
+                for fn in files:
+                    full = os.path.join(root, fn)
+                    z.write(full, 'recursos-%s/' % clave + os.path.relpath(full, bx))
     # packs de las efemérides
     import packs
     packs.construir(base, PROJECTS, ASSETS, write_sprite3)
@@ -366,7 +388,8 @@ def build_resources():
     with zipfile.ZipFile(base + '/recursos-comenzamos.zip', 'w', zipfile.ZIP_DEFLATED) as z:
         for root, _, files in os.walk(base):
             for fn in files:
-                if fn.endswith('.zip') or 'llavero' in root or 'efemerides' in root or 'encuentra' in fn: continue
+                rel = os.path.relpath(root, base).split(os.sep)[0]
+                if fn.endswith('.zip') or rel in ('llavero', 'efemerides', 'experto', 'errores', 'talleres') or 'encuentra' in fn: continue
                 full = os.path.join(root, fn)
                 z.write(full, 'recursos-comenzamos/' + os.path.relpath(full, base))
 

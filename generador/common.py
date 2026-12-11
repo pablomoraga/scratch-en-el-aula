@@ -8,6 +8,7 @@ PAGES = []      # cada página = dict(section, group, slug, title, body, kind, m
 PROJECTS = {}   # nombre_archivo -> Project
 RETOS = []      # datos estructurados de cada reto (para las tarjetas)
 RESOURCES = {}
+RESOURCES_EXTRA = []   # (carpeta, recursos) de Modo experto, Encuentra el error y Talleres
 e = html.escape
 
 def page(section, slug, title, body, group=None, kind='texto', meta=None):

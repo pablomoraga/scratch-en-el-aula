@@ -60,6 +60,68 @@ page(SEC, 'recursos-comenzamos', 'Recursos de Comenzamos', P(
                                        'Comparte el .zip en el aula virtual para que cada cual monte sus propios proyectos.',
                                        'Invita a modificar los dibujos en el editor de disfraces: así el proyecto pasa a ser suyo.'])))
 
+# ----------------------------------------------------------------- recursos de Modo experto, Encuentra el error y Talleres
+def _recolectar(lista):
+    R = dict(plantillas={}, sprites={}, fondos=[], sonidos=[])
+    for p, proj in lista:
+        R['plantillas']['plantilla-' + p['slug']] = template_of(proj)
+        for b in proj.backdrops:
+            if b not in R['fondos']: R['fondos'].append(b)
+        for s in proj.sprites:
+            cos, snd = R['sprites'].setdefault(s.name, ([], []))
+            for c in s.costumes:
+                if c not in cos: cos.append(c)
+            for x in s.sounds:
+                if x not in snd: snd.append(x)
+                if x not in R['sonidos']: R['sonidos'].append(x)
+    return R
+
+def _pagina_recursos(clave, titulo, intro, lista, etiqueta):
+    R = _recolectar(lista)
+    common.RESOURCES_EXTRA.append((clave, R))
+    pre = clave + '/'
+    def b(h, l): return btn(pre + h, l)
+    grupos, filas = {}, ''
+    for p, _ in lista:
+        g = p['group']['title'] if isinstance(p.get('group'), dict) else (p.get('group') or '')
+        if g not in grupos:
+            grupos[g] = 1
+            if g: filas += '<tr><th colspan="2">%s</th></tr>' % e(g)
+        num = p['meta'].get('num', '')
+        filas += '<tr><td><b>%s</b> · %s</td><td>%s</td></tr>' % (num, e(p['title']), b('plantillas/plantilla-%s.sb3' % p['slug'], 'Plantilla'))
+    o = ''.join('<div class="recurso"><img src="{{RES}}%sobjetos/%s.%s" alt="%s" width="70" height="70" loading="lazy"><b>%s</b>'
+                '<small>%d disfraz%s%s</small>%s</div>' % (
+                    pre, cos[0], _ext(cos[0]), e(n), e(n), len(cos), '' if len(cos) == 1 else 'es',
+                    (' · %d sonido%s' % (len(snd), '' if len(snd) == 1 else 's')) if snd else '', b('objetos/%s.sprite3' % n.lower(), '.sprite3'))
+                for n, (cos, snd) in R['sprites'].items())
+    f = ''.join('<div class="recurso recurso-fondo"><img src="{{RES}}%sfondos/%s.%s" alt="%s" width="120" height="90" loading="lazy"><b>%s</b>%s</div>'
+                % (pre, x, _ext(x), e(x), e(x), b('fondos/%s.%s' % (x, _ext(x)), _ext(x).upper())) for x in R['fondos'])
+    so = ''.join('<div class="recurso"><b>%s</b>%s</div>' % (e(x), b('sonidos/%s.wav' % x, 'WAV')) for x in R['sonidos'])
+    page(SEC, 'recursos-' + clave, titulo, P(intro) +
+         '<p>%s</p>' % btn('recursos-%s.zip' % clave, 'Descargar todo (.zip)') +
+         '<h3>Plantillas de cada %s</h3>' % etiqueta +
+         P('Cada plantilla es un proyecto .sb3 con los objetos y fondos ya colocados y <b>sin ningún bloque</b>. Se abre con <b>Archivo › Cargar desde tu ordenador</b> '
+           'y se puede subir tal cual a Classroom.') +
+         '<table class="tabla"><thead><tr><th>%s</th><th>Plantilla</th></tr></thead><tbody>%s</tbody></table>' % (etiqueta.capitalize(), filas) +
+         '<h3>Objetos</h3>' + P('Archivos <b>.sprite3</b> con todos los disfraces y sonidos del objeto. En Scratch: botón del gato › <b>Subir un objeto</b>.') +
+         '<div class="recursos">%s</div>' % o +
+         '<h3>Fondos</h3>' + '<div class="recursos">%s</div>' % f +
+         ('<h3>Sonidos</h3><div class="recursos">%s</div>' % so if so else ''))
+
+_exp = [(p, PROJECTS[p['slug']]) for p in PAGES if p['section'] == 'experto' and p['kind'] == 'reto']
+_pagina_recursos('experto', 'Recursos de Modo experto',
+    'Plantillas, objetos, fondos y sonidos de los 40 retos de <b>Modo experto</b>, sin la programación hecha. '
+    'Los retos con extensiones (Lápiz, Música, Makey Makey, micro:bit, sensor de vídeo…) las añaden al programar.', _exp, 'reto')
+_err = [(p, PROJECTS[p['slug'] + '-solucion']) for p in PAGES if p['section'] == 'errores' and p['kind'] == 'reto']
+_pagina_recursos('errores', 'Recursos de Encuentra el error',
+    'Los objetos y fondos de los 10 retos de <b>Encuentra el error</b>. Además del programa con fallos de cada reto, '
+    'con la plantilla el alumnado puede intentar hacerlo bien desde cero.', _err, 'reto')
+_tal = [(p, PROJECTS[p['slug']]) for p in PAGES if p['section'] == 'talleres' and p['kind'] == 'taller' and p['slug'] in PROJECTS
+        and not p['slug'].startswith('efemeride-')]
+_pagina_recursos('talleres', 'Recursos de los Talleres',
+    'Plantillas, objetos, fondos y sonidos de los tres talleres del club, para que cada pareja programe el proyecto desde cero. '
+    'Los de las efemérides están en <b>Recursos de las Efemérides</b>, con dos versiones por fecha.', _tal, 'taller')
+
 # ----------------------------------------------------------------- packs de las efemérides
 import packs as _packs
 page(SEC, 'recursos-efemerides', 'Recursos de las Efemérides', P(
