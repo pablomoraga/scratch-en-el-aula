@@ -88,3 +88,8 @@ figure.captura.ancha{max-width:900px}
 .con-paleta{display:grid;grid-template-columns:260px 1fr;gap:1.4em;align-items:start}
 .con-paleta figure.paleta{margin:0;position:sticky;top:1em}
 @media (max-width:760px){.con-paleta{grid-template-columns:1fr}.con-paleta figure.paleta{position:static;max-width:280px}}
+
+/* packs de las efemérides */
+.btn-dl.btn-dl2{background:#fff;color:#1c1e22}
+.caja-reto .tabla td{vertical-align:middle}
+.caja-reto .tabla .btn-dl{margin:3px 4px 3px 0}

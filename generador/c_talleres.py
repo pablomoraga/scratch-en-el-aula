@@ -13,6 +13,8 @@ def taller(num, slug, title, publico, gancho, materiales, rows, fases, project, 
             '<p class="objetivo">%s</p>' % gancho + jugar(slug) + box('ojo', 'Material', ul(materiales)) + '<h3>Guion de la sesión</h3>' + guion(rows))
     for t, items in fases:
         body += '<h3>%s</h3>' % e(t) + ol(items)
+    import packs
+    body += packs.caja(slug)
     body += ('<details class="ayuda" open><summary>✅ Proyecto terminado</summary>%s%s</details>' % (code(project), dl(slug, 'Descargar proyecto del taller (.sb3)')))
     body += box('docente', 'Cierre y exposición', P(cierre)) + box('reto', 'Adaptaciones', ul(adaptar))
     page(SEC, slug, title, body, kind='taller', group=group, meta=dict(num=num))

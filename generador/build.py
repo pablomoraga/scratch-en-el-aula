@@ -350,6 +350,9 @@ def build_resources():
         open('%s/fondos/%s.%s' % (base, f, ext), 'wb').write(data)
     for snd in R['sonidos']:
         open('%s/sonidos/%s.wav' % (base, snd), 'wb').write(ASSETS.wav(snd)[0])
+    # packs de las efemérides
+    import packs
+    packs.construir(base, PROJECTS, ASSETS, write_sprite3)
     # llavero
     os.makedirs(base + '/llavero')
     shutil.copy(os.path.join(HERE, 'llavero', 'robit-llavero.stl'), base + '/llavero/robit-llavero.stl')
@@ -363,7 +366,7 @@ def build_resources():
     with zipfile.ZipFile(base + '/recursos-comenzamos.zip', 'w', zipfile.ZIP_DEFLATED) as z:
         for root, _, files in os.walk(base):
             for fn in files:
-                if fn.endswith('.zip') or 'llavero' in root or 'encuentra' in fn: continue
+                if fn.endswith('.zip') or 'llavero' in root or 'efemerides' in root or 'encuentra' in fn: continue
                 full = os.path.join(root, fn)
                 z.write(full, 'recursos-comenzamos/' + os.path.relpath(full, base))
 
